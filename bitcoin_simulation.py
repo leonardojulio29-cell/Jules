@@ -7,6 +7,12 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     mu: annualized expected return
     sigma: annualized volatility
     """
+    # Security: Input validation to prevent DoS and logic errors
+    if not isinstance(days, int) or days <= 0:
+        raise ValueError("days must be a positive integer")
+    if days > 10000:
+        raise ValueError("days exceeds the maximum allowed limit of 10000")
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -36,6 +42,10 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    # Security: Validate initial cash to prevent negative balance exploits
+    if initial_cash < 0:
+        raise ValueError("initial_cash cannot be negative")
+
     cash = initial_cash
     btc_holdings = 0
     ledger = []
