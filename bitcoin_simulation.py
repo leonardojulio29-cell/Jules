@@ -68,8 +68,22 @@ if __name__ == "__main__":
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Format the ledger for better readability
+        formatted_ledger = ledger_df.copy()
+        formatted_ledger['Price'] = formatted_ledger['Price'].apply(lambda x: f"${x:,.2f}")
+        formatted_ledger['Cash'] = formatted_ledger['Cash'].apply(lambda x: f"${x:,.2f}")
+        formatted_ledger['BTC'] = formatted_ledger['BTC'].apply(lambda x: f"{x:.4f} BTC")
+        print(formatted_ledger.to_string(index=False))
 
     print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+
+    # ANSI escape codes for colors
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+
+    color = GREEN if total_return >= 0 else RED
+    emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {color}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {color}{total_return:.2f}% {emoji}{RESET}")
