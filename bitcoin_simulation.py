@@ -9,9 +9,8 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
-    prices = [s0]
-    for r in returns:
-        prices.append(prices[-1] * r)
+    # Vectorized price calculation using cumulative product
+    prices = s0 * np.cumprod(np.insert(returns, 0, 1))
 
     dates = pd.date_range(start='2023-01-01', periods=days+1)
     df = pd.DataFrame({'Date': dates, 'Price': prices})
@@ -35,12 +34,16 @@ def apply_golden_cross_strategy(df):
 def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
+    Optimized to iterate only over rows where a trading action occurs.
     """
     cash = initial_cash
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
+    # Only iterate over signal changes (Position 1 for Buy, -1 for Sell)
+    signal_rows = df[df['Position'].isin([1, -1])]
+
+    for _, row in signal_rows.iterrows():
         price = row['Price']
         date = row['Date'].strftime('%Y-%m-%d')
 
