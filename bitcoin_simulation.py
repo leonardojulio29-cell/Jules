@@ -1,6 +1,11 @@
 import pandas as pd
 import numpy as np
 
+# ANSI color codes for CLI enhancement
+GREEN = "\033[92m"
+RED = "\033[91m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -68,8 +73,19 @@ if __name__ == "__main__":
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Enhance ledger formatting for CLI
+        display_df = ledger_df.copy()
+        display_df['Action'] = display_df['Action'].apply(
+            lambda x: f"{GREEN}{x}{RESET}" if x == 'BUY' else f"{RED}{x}{RESET}"
+        )
+        display_df['Price'] = display_df['Price'].apply(lambda x: f"${x:,.2f}")
+        display_df['Cash'] = display_df['Cash'].apply(lambda x: f"${x:,.2f}")
+        display_df['BTC'] = display_df['BTC'].apply(lambda x: f"{x:.6f} BTC")
+        print(display_df.to_string(index=False))
 
     print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    perf_color = GREEN if total_return >= 0 else RED
+    trend_emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {perf_color}${final_value:,.2f}{RESET} 💰")
+    print(f"Total Return: {perf_color}{total_return:.2f}%{RESET} {trend_emoji}")
