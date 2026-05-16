@@ -60,16 +60,43 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI color codes for enhanced CLI UX
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print("\n--- 📊 Daily Trade Ledger ---")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom header for better scannability
+        # Note: 'Action' is given 13 spaces to account for 2-width emojis in rows
+        header = f"{'Date':<12} {'Action':<13} {'Price':<12} {'Cash':<12} {'BTC':<12}"
+        print(header)
+        print("-" * len(header))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            action = row['Action']
+            color = GREEN if action == "BUY" else RED
+            icon = "🟢" if action == "BUY" else "🔴"
+
+            # Formatted fields with currency and unit suffixes
+            date = row['Date']
+            action_fmt = f"{icon} {action}"
+            price = f"${row['Price']:,.2f}"
+            cash = f"${row['Cash']:,.2f}"
+            btc = f"{row['BTC']:.6f} BTC"
+
+            # action_fmt is padded to 12, but emoji makes it 13 physical columns
+            print(f"{date:<12} {color}{action_fmt:<12}{RESET} {price:<12} {cash:<12} {btc:<12}")
+
+    print("\n--- 🏁 Final Portfolio Performance ---")
+    perf_color = GREEN if total_return >= 0 else RED
+    perf_emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {perf_color}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {perf_color}{perf_emoji} {total_return:.2f}%{RESET}\n")
