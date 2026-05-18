@@ -9,9 +9,8 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
-    prices = [s0]
-    for r in returns:
-        prices.append(prices[-1] * r)
+    # Vectorized price calculation using np.cumprod for performance
+    prices = s0 * np.cumprod(np.insert(returns, 0, 1))
 
     dates = pd.date_range(start='2023-01-01', periods=days+1)
     df = pd.DataFrame({'Date': dates, 'Price': prices})
@@ -40,7 +39,10 @@ def simulate_trading(df, initial_cash=10000):
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
+    # Optimize by iterating only over rows where a trade signal occurs
+    trade_signals = df[df['Position'].isin([1, -1])]
+
+    for _, row in trade_signals.iterrows():
         price = row['Price']
         date = row['Date'].strftime('%Y-%m-%d')
 
