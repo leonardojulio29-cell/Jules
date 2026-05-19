@@ -34,5 +34,26 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_security_input_validation_days(self):
+        # Test lower bound
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=0)
+
+        # Test upper bound
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=3651)
+
+        # Test type validation
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days="60")
+
+    def test_security_input_validation_cash(self):
+        df = simulate_bitcoin_prices(days=10)
+        df = apply_golden_cross_strategy(df)
+
+        # Test negative cash
+        with self.assertRaises(ValueError):
+            simulate_trading(df, initial_cash=-100)
+
 if __name__ == '__main__':
     unittest.main()
