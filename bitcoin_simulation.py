@@ -64,12 +64,24 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    # ANSI color codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+
+    print("\n--- 📊 Daily Trade Ledger ---")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        for row in ledger_df.itertuples():
+            action_color = GREEN if row.Action == 'BUY' else RED
+            action_emoji = "🟢" if row.Action == 'BUY' else "🔴"
+            print(f"{row.Date} | {action_emoji} {action_color}{row.Action:<4}{RESET} | "
+                  f"Price: ${row.Price:,.2f} | Cash: ${row.Cash:,.2f} | BTC: {row.BTC:.6f}")
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print("\n--- 🏁 Final Portfolio Performance ---")
+    perf_color = GREEN if total_return >= 0 else RED
+    perf_emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {perf_color}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {perf_emoji} {perf_color}{total_return:+.2f}%{RESET}")
