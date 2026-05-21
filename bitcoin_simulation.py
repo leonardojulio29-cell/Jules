@@ -40,15 +40,22 @@ def simulate_trading(df, initial_cash=10000):
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
-        price = row['Price']
-        date = row['Date'].strftime('%Y-%m-%d')
+    # PERFORMANCE OPTIMIZATION:
+    # 1. Pre-filter the DataFrame to only include rows where a trade occurs (Position 1 or -1).
+    #    This avoids iterating over thousands of idle days (O(n) -> O(trades)).
+    # 2. Use itertuples() instead of iterrows() for much faster row access.
+    # 3. Only perform date string formatting for actual trades.
+    signals = df[df['Position'].isin([1, -1])]
 
-        if row['Position'] == 1:  # Buy signal
+    for row in signals.itertuples():
+        price = row.Price
+        date = row.Date.strftime('%Y-%m-%d')
+
+        if row.Position == 1:  # Buy signal
             btc_holdings = cash / price
             cash = 0
             ledger.append({'Date': date, 'Action': 'BUY', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
-        elif row['Position'] == -1:  # Sell signal
+        elif row.Position == -1:  # Sell signal
             cash = btc_holdings * price
             btc_holdings = 0
             ledger.append({'Date': date, 'Action': 'SELL', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
