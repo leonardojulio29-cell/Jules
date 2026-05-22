@@ -64,12 +64,45 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
+    # ANSI color codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+
     print("--- Daily Trade Ledger ---")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom printing to handle ANSI colors and emojis while maintaining alignment
+        headers = ["Date", "Action", "Price", "Cash", "BTC"]
+        widths = [12, 12, 15, 15, 15]
+
+        header_line = "".join([f"{h:<{w}}" for h, w in zip(headers, widths)])
+        print(header_line)
+
+        for _, row in ledger_df.iterrows():
+            date_str = row['Date']
+            if row['Action'] == 'BUY':
+                action_display = f"{GREEN}🟢 BUY{RESET}"
+                action_len = 6  # 🟢 is 2 cells wide, plus space and "BUY"
+            else:
+                action_display = f"{RED}🔴 SELL{RESET}"
+                action_len = 7  # 🔴 is 2 cells wide, plus space and "SELL"
+
+            price_str = f"{row['Price']:.2f}"
+            cash_str = f"{row['Cash']:.2f}"
+            btc_str = f"{row['BTC']:.6f}"
+
+            line = f"{date_str:<{widths[0]}}"
+            line += action_display + " " * (widths[1] - action_len)
+            line += f"{price_str:<{widths[2]}}"
+            line += f"{cash_str:<{widths[3]}}"
+            line += f"{btc_str:<{widths[4]}}"
+            print(line)
 
     print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    perf_color = GREEN if total_return >= 0 else RED
+    perf_emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {perf_color}${final_value:.2f}{RESET}")
+    print(f"Total Return: {perf_color}{perf_emoji} {total_return:.2f}%{RESET}")
