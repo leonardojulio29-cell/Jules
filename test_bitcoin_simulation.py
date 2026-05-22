@@ -34,5 +34,19 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_invalid_days_low(self):
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=0)
+
+    def test_invalid_days_high(self):
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=3651)
+
+    def test_invalid_initial_cash(self):
+        df = simulate_bitcoin_prices(days=60)
+        df = apply_golden_cross_strategy(df)
+        with self.assertRaises(ValueError):
+            simulate_trading(df, initial_cash=-100)
+
 if __name__ == '__main__':
     unittest.main()
