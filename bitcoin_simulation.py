@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# ANSI Color Constants
+GREEN = "\033[92m"
+RED = "\033[91m"
+RESET = "\033[0m"
+BOLD = "\033[1m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -60,16 +66,39 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
-    df = simulate_bitcoin_prices()
+    df = simulate_bitcoin_prices(days=60)
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom formatted table for better accessibility and visual delight
+        # Using manual padding to account for ANSI codes and emoji widths
+        header = f"{'Date':<10}  {'Action':<12}  {'Price':>12}  {'Cash':>12}  {'BTC':>16}"
+        print(f"{BOLD}{header}{RESET}")
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            action = row['Action']
+            if action == 'BUY':
+                # '🟢 BUY' = 6 display cells. + 6 spaces = 12
+                action_display = f"{GREEN}🟢 BUY{RESET}      "
+            else:
+                # '🔴 SELL' = 7 display cells. + 5 spaces = 12
+                action_display = f"{RED}🔴 SELL{RESET}     "
+
+            line = (f"{row['Date']:<10}  "
+                    f"{action_display}  "
+                    f"${row['Price']:>11.2f}  "
+                    f"${row['Cash']:>11.2f}  "
+                    f"{row['BTC']:>12.4f} BTC")
+            print(line)
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+
+    perf_color = GREEN if total_return >= 0 else RED
+    perf_emoji = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {BOLD}${final_value:.2f}{RESET}")
+    print(f"Total Return: {perf_color}{perf_emoji} {total_return:.2f}%{RESET}")
