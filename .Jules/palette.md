@@ -1,0 +1,3 @@
+## 2025-05-23 - Accessible CLI Status Indicators
+**Learning:** ANSI escape codes for color-coding CLI output break visual alignment in automated table generators (like `pandas.to_string()`) because they have a non-zero character length but zero display width. Emojis (like 🟢 or 🔴) also typically occupy 2 cells in many terminals despite being a single character.
+**Action:** Use manual table formatting with calculated padding when incorporating color codes and emojis. For example, if a column width is 12, '🟢 BUY' (6 cells) needs 6 trailing spaces, while '🔴 SELL' (7 cells) needs 5 trailing spaces to maintain perfect alignment.
