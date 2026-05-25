@@ -60,16 +60,43 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI escape codes for colors
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+    BOLD = "\033[1m"
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom formatted table to support emojis and colors without breaking alignment
+        header = f"{'Date':<12} {'Action':<12} {'Price':<15} {'Cash':<15} {'BTC':<12}"
+        print(BOLD + header + RESET)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            if row['Action'] == 'BUY':
+                # "🟢 BUY" is 6 display cells: 🟢 (2) + space (1) + BUY (3)
+                # To align with 'Action' width of 12, we need 6 trailing spaces.
+                action_str = f"{GREEN}🟢 BUY{RESET}" + " " * 6
+            else:
+                # "🔴 SELL" is 7 display cells: 🔴 (2) + space (1) + SELL (4)
+                # To align with 'Action' width of 12, we need 5 trailing spaces.
+                action_str = f"{RED}🔴 SELL{RESET}" + " " * 5
+
+            print(f"{row['Date']:<12} "
+                  f"{action_str} "
+                  f"${row['Price']:<14.2f} "
+                  f"${row['Cash']:<14.2f} "
+                  f"{row['BTC']:.6f} BTC")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    color = GREEN if total_return >= 0 else RED
+    symbol = "📈" if total_return >= 0 else "📉"
+
+    print(f"Final Portfolio Value: {BOLD}${final_value:.2f}{RESET}")
+    print(f"Total Return: {color}{symbol} {total_return:.2f}%{RESET}")
