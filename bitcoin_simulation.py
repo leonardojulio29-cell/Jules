@@ -60,16 +60,37 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI escape codes for colors
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom formatting to handle emojis and ANSI codes which break standard to_string() alignment
+        header = f"{'Date':<12} {'Action':<12} {'Price':<12} {'Cash':<12} {'BTC':<12}"
+        print(header)
+        for _, row in ledger_df.iterrows():
+            action_str = f"{GREEN}🟢 BUY{RESET}" if row['Action'] == 'BUY' else f"{RED}🔴 SELL{RESET}"
+            # Emoji + space is ~2 cells, ANSI codes are 0. Manual padding for "Action" column:
+            # "🟢 BUY" is 6 display cells. 12-6 = 6 spaces.
+            # "🔴 SELL" is 7 display cells. 12-7 = 5 spaces.
+            action_padding = " " * (6 if row['Action'] == 'BUY' else 5)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+            print(f"{row['Date']:<12} "
+                  f"{action_str}{action_padding} "
+                  f"${row['Price']:<11.2f} "
+                  f"${row['Cash']:<11.2f} "
+                  f"{row['BTC']:>10.6f} BTC")
+
+    color = GREEN if total_return >= 0 else RED
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: {BOLD}${final_value:.2f}{RESET}")
+    print(f"Total Return: {color}{BOLD}{total_return:.2f}%{RESET}")
