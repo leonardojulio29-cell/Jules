@@ -1,6 +1,18 @@
 import pandas as pd
 import numpy as np
 
+# ANSI color codes for CLI enhancement
+GREEN = "\033[92m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+# Action formatting mappings
+ACTION_STYLE = {
+    'BUY': f"{GREEN}🟢 BUY{RESET}",
+    'SELL': f"{RED}🔴 SELL{RESET}"
+}
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +76,26 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"\n{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Header with bold formatting
+        header = f"{BOLD}{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>12}{RESET}"
+        print(header)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for row in ledger_df.itertuples():
+            # Custom formatting for action with emoji and color
+            action_styled = ACTION_STYLE.get(row.Action, row.Action)
+            # Manual padding for action column because ANSI/Emojis break standard padding
+            # '🟢 BUY' is 6 display cells, '🔴 SELL' is 7 display cells. Target width 12.
+            padding = " " * (6 if row.Action == 'BUY' else 5)
+            action_col = f"{action_styled}{padding}"
+
+            print(f"{row.Date:<12} {action_col} ${row.Price:>14.2f} ${row.Cash:>14.2f} {row.BTC:>12.6f}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: ${BOLD}{final_value:.2f}{RESET}")
+
+    return_color = GREEN if total_return >= 0 else RED
+    print(f"Total Return: {return_color}{total_return:.2f}%{RESET}")
