@@ -59,17 +59,57 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """
+    Custom CLI formatter for the trade ledger with accessibility cues and colors.
+    """
+    if ledger_df.empty:
+        return "No trades executed."
+
+    # ANSI escape codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
+    headers = ["Date", "Action", "Price ($)", "Cash ($)", "BTC Holdings"]
+    # Column widths: Date(12), Action(12), Price(15), Cash(15), BTC(15)
+    header_str = f"{BOLD}{headers[0]:<12}{headers[1]:<12}{headers[2]:>15}{headers[3]:>15}{headers[4]:>15}{RESET}"
+    lines = [header_str, "-" * 69]
+
+    for _, row in ledger_df.iterrows():
+        date = f"{row['Date']:<12}"
+
+        # Manual padding for Action to handle emojis (2 cells) and ANSI codes (0 cells)
+        if row['Action'] == 'BUY':
+            action = f"{GREEN}🟢 BUY{RESET}" + " " * 6  # 6 (display) + 6 (spaces) = 12
+        else:
+            action = f"{RED}🔴 SELL{RESET}" + " " * 5  # 7 (display) + 5 (spaces) = 12
+
+        price = f"{row['Price']:>15,.2f}"
+        cash = f"{row['Cash']:>15,.2f}"
+        btc = f"{row['BTC']:>15,.6f}"
+
+        lines.append(f"{date}{action}{price}{cash}{btc}")
+
+    return "\n".join(lines)
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    # ANSI escape codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(f"\n{BOLD}--- Daily Trade Ledger ---{RESET}")
+    print(format_ledger_cli(ledger_df))
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: ${final_value:,.2f}")
+
+    color = GREEN if total_return >= 0 else RED
+    print(f"Total Return: {color}{total_return:.2f}%{RESET}")
