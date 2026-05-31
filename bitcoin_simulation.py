@@ -59,17 +59,63 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """
+    Formats the trade ledger for CLI display with colors and emojis.
+    Handles alignment for multi-cell emojis and ANSI escape codes.
+    """
+    if ledger_df.empty:
+        return "No trades executed."
+
+    # ANSI codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    RESET = "\033[0m"
+
+    # Column widths: Date (12), Action (12), Price (15), Cash (15), BTC (15)
+    header = f"{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>15}"
+    lines = [header]
+
+    for _, row in ledger_df.iterrows():
+        date = row['Date']
+        action = row['Action']
+        price = f"{row['Price']:>15.2f}"
+        cash = f"{row['Cash']:>15.2f}"
+        btc = f"{row['BTC']:>15.6f}"
+
+        if action == 'BUY':
+            # "🟢 BUY" takes 6 display cells. 12 - 6 = 6 spaces padding.
+            display_action = f"{GREEN}🟢 BUY{RESET}"
+            padding = " " * 6
+        elif action == 'SELL':
+            # "🔴 SELL" takes 7 display cells. 12 - 7 = 5 spaces padding.
+            display_action = f"{RED}🔴 SELL{RESET}"
+            padding = " " * 5
+        else:
+            display_action = action
+            padding = " " * (12 - len(action))
+
+        action_col = display_action + padding
+        lines.append(f"{date:<12} {action_col} {price} {cash} {btc}")
+
+    return "\n".join(lines)
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
     print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    print(format_ledger_cli(ledger_df))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    # ANSI codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
+    perf_color = GREEN if total_return >= 0 else RED
+
+    print(f"\n--- {BOLD}Final Portfolio Performance{RESET} ---")
+    print(f"Final Portfolio Value: {BOLD}${final_value:.2f}{RESET}")
+    print(f"Total Return: {BOLD}{perf_color}{total_return:.2f}%{RESET}")
