@@ -1,0 +1,3 @@
+## 2026-06-01 - Optimizing Sparse Iterations in Trading Simulations
+**Learning:** Benchmarking revealed that `simulate_trading` using `iterrows()` was the dominant bottleneck (~8.5s for 100k rows), primarily due to redundant date formatting and the overhead of creating Series objects for every row. Pre-filtering the DataFrame for signals reduced the loop iterations from O(N) to O(M), where M is the number of trades.
+**Action:** Always pre-filter DataFrames to target specific rows of interest before starting a loop, use `itertuples()` for faster iteration than `iterrows()`, and implement lazy-formatting for expensive string operations (like `strftime`) to ensure they only run when a result is needed.
