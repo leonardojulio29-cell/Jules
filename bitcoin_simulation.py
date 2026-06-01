@@ -59,17 +59,23 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_cli(ledger_df, final_value, total_return):
+    """Returns formatted trade ledger and performance summary."""
+    if ledger_df.empty: return "No trades executed."
+    G, R, B, RS = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+    hdr = f"{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>15}"
+    lines = [hdr, "-" * len(hdr)]
+    for r in ledger_df.itertuples():
+        act = f"{G}🟢 BUY{RS}" + " "*6 if r.Action == 'BUY' else f"{R}🔴 SELL{RS}" + " "*5
+        lines.append(f"{r.Date:<12} {act} {r.Price:>15.2f} {r.Cash:>15.2f} {r.BTC:>15.6f}")
+    c = G if total_return >= 0 else R
+    perf = (f"\n--- Final Portfolio Performance ---\n"
+            f"Final Portfolio Value: {B}${final_value:.2f}{RS}\n"
+            f"Total Return: {B}{c}{total_return:.2f}%{RS}")
+    return "\n".join(lines) + "\n" + perf
+
 if __name__ == "__main__":
-    df = simulate_bitcoin_prices()
-    df = apply_golden_cross_strategy(df)
+    df = apply_golden_cross_strategy(simulate_bitcoin_prices(days=365))
     ledger_df, final_value, total_return = simulate_trading(df)
-
     print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
-
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(format_cli(ledger_df, final_value, total_return))
