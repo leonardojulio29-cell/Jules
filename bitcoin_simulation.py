@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# ANSI Color Codes
+GREEN = "\033[92m"
+RED = "\033[91m"
+RESET = "\033[0m"
+BOLD = "\033[1m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -59,17 +65,45 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """Manually formats the ledger for CLI with emojis and colors."""
+    if ledger_df.empty:
+        return "No trades executed."
+
+    header = f"{BOLD}{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>15}{RESET}"
+    lines = [header]
+
+    for row in ledger_df.itertuples():
+        action_str = ""
+        if row.Action == "BUY":
+            # '🟢 BUY' is 6 display cells wide. 12 - 6 = 6 spaces.
+            action_str = f"{GREEN}🟢 BUY{RESET}{' ' * 6}"
+        elif row.Action == "SELL":
+            # '🔴 SELL' is 7 display cells wide. 12 - 7 = 5 spaces.
+            action_str = f"{RED}🔴 SELL{RESET}{' ' * 5}"
+        else:
+            action_str = f"{row.Action:<12}"
+
+        line = (
+            f"{row.Date:<12} "
+            f"{action_str} "
+            f"{row.Price:15.2f} "
+            f"{row.Cash:15.2f} "
+            f"{row.BTC:15.6f}"
+        )
+        lines.append(line)
+
+    return "\n".join(lines)
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    print(f"\n{BOLD}--- Daily Trade Ledger ---{RESET}")
+    print(format_ledger_cli(ledger_df))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    color = GREEN if total_return >= 0 else RED
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: {BOLD}{color}${final_value:.2f}{RESET}")
+    print(f"Total Return:          {BOLD}{color}{total_return:.2f}%{RESET}")
