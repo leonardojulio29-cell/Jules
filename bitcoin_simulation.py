@@ -40,18 +40,26 @@ def simulate_trading(df, initial_cash=10000):
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
-        price = row['Price']
-        date = row['Date'].strftime('%Y-%m-%d')
+    # Bolt optimization: Pre-filter for trade signals to minimize iterations.
+    # Trading state only changes on Position 1 or -1.
+    signals = df[df['Position'].isin([1, -1])]
 
-        if row['Position'] == 1:  # Buy signal
+    # Bolt optimization: Use itertuples() for ~10-50x faster iteration than iterrows().
+    for row in signals.itertuples():
+        price = row.Price
+
+        if row.Position == 1:  # Buy signal
             btc_holdings = cash / price
             cash = 0
-            ledger.append({'Date': date, 'Action': 'BUY', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
-        elif row['Position'] == -1:  # Sell signal
+            # Bolt optimization: Lazy format date only when a trade is executed.
+            date_str = row.Date.strftime('%Y-%m-%d')
+            ledger.append({'Date': date_str, 'Action': 'BUY', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
+        elif row.Position == -1:  # Sell signal
             cash = btc_holdings * price
             btc_holdings = 0
-            ledger.append({'Date': date, 'Action': 'SELL', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
+            # Bolt optimization: Lazy format date only when a trade is executed.
+            date_str = row.Date.strftime('%Y-%m-%d')
+            ledger.append({'Date': date_str, 'Action': 'SELL', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
 
     final_price = df.iloc[-1]['Price']
     final_value = cash + (btc_holdings * final_price)
