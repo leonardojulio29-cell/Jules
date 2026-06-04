@@ -1,0 +1,3 @@
+## 2026-06-04 - Optimization of Trading Simulation
+**Learning:** Benchmarking revealed that `simulate_trading` using `iterrows()` was the dominant bottleneck (~8.6s for 100,000 days), which was reduced to ~0.11s (~78x speedup) by pre-filtering signal rows, using `itertuples()`, and moving date formatting inside conditional blocks. Additionally, vectorizing `simulate_bitcoin_prices` with `np.cumprod` further improved performance.
+**Action:** Always pre-filter DataFrames for actionable rows before entering loops and prefer `itertuples()` over `iterrows()`. Avoid redundant formatting (like `strftime`) inside high-frequency loops.
