@@ -7,6 +7,22 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     mu: annualized expected return
     sigma: annualized volatility
     """
+    # Security: Validate inputs to prevent DoS and logic errors
+    if not isinstance(days, int):
+        raise TypeError("days must be an integer")
+    if not 1 <= days <= 100000:
+        raise ValueError("days must be between 1 and 100,000")
+    if not isinstance(s0, (int, float)):
+        raise TypeError("s0 must be a number")
+    if s0 <= 0:
+        raise ValueError("s0 must be positive")
+    if not isinstance(mu, (int, float)):
+        raise TypeError("mu must be a number")
+    if not isinstance(sigma, (int, float)):
+        raise TypeError("sigma must be a number")
+    if sigma < 0:
+        raise ValueError("sigma must be non-negative")
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -36,6 +52,14 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    # Security: Validate inputs
+    if not isinstance(initial_cash, (int, float)):
+        raise TypeError("initial_cash must be a number")
+    if initial_cash <= 0:
+        raise ValueError("initial_cash must be positive")
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("df must be a pandas DataFrame")
+
     cash = initial_cash
     btc_holdings = 0
     ledger = []
