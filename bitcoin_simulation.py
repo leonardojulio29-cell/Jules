@@ -1,6 +1,42 @@
 import pandas as pd
 import numpy as np
 
+# ANSI escape sequences for CLI colorization
+GREEN = "\033[92m"
+RED = "\033[91m"
+RESET = "\033[0m"
+BOLD = "\033[1m"
+
+def format_ledger_cli(ledger_df):
+    """
+    Prints the trade ledger with emojis and colors, maintaining column alignment.
+    """
+    if ledger_df.empty:
+        print("No trades executed.")
+        return
+
+    # Header with fixed widths
+    header = f"{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>15}"
+    print(header)
+    print("-" * len(header))
+
+    # Action styles for color and emojis
+    action_styles = {
+        'BUY': {'emoji': '🟢 BUY', 'color': GREEN, 'padding': ' ' * 6},
+        'SELL': {'emoji': '🔴 SELL', 'color': RED, 'padding': ' ' * 5}
+    }
+
+    for _, row in ledger_df.iterrows():
+        style = action_styles.get(row['Action'], {'emoji': row['Action'], 'color': '', 'padding': ' ' * (12 - len(row['Action']))})
+
+        date_str = f"{row['Date']:<12}"
+        action_str = f"{style['color']}{style['emoji']}{RESET}{style['padding']}"
+        price_str = f"{row['Price']:>15.2f}"
+        cash_str = f"{row['Cash']:>15.2f}"
+        btc_str = f"{row['BTC']:>15.6f}"
+
+        print(f"{date_str} {action_str} {price_str} {cash_str} {btc_str}")
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +100,12 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
+    format_ledger_cli(ledger_df)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    # Colorize performance metrics
+    perf_color = GREEN if total_return >= 0 else RED
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: {BOLD}{perf_color}${final_value:.2f}{RESET}")
+    print(f"Total Return: {BOLD}{perf_color}{total_return:.2f}%{RESET}")
