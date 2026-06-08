@@ -1,0 +1,4 @@
+## 2026-06-08 - DoS via Simulation Parameters
+**Vulnerability:** The `simulate_bitcoin_prices` function accepted an unbounded `days` parameter, allowing for potential resource exhaustion (CPU and memory) through very large loop iterations and array allocations. Additionally, extreme values for `mu` and `sigma` could lead to numerical overflows in `np.exp`.
+**Learning:** Simulation scripts often focus on mathematical correctness and ignore input validation, assuming "well-behaved" parameters. In a security context, any user-controllable input that influences resource allocation or numerical stability must be strictly bounded.
+**Prevention:** Implement strict type checking and range validation (e.g., limiting `days` to 100,000 and bounding volatility/drift) at the entry point of all simulation functions.
