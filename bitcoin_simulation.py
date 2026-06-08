@@ -9,9 +9,8 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
-    prices = [s0]
-    for r in returns:
-        prices.append(prices[-1] * r)
+    # Optimization: Use np.cumprod for vectorized price accumulation
+    prices = np.concatenate([[s0], s0 * np.cumprod(returns)])
 
     dates = pd.date_range(start='2023-01-01', periods=days+1)
     df = pd.DataFrame({'Date': dates, 'Price': prices})
@@ -40,20 +39,25 @@ def simulate_trading(df, initial_cash=10000):
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
-        price = row['Price']
-        date = row['Date'].strftime('%Y-%m-%d')
+    # Optimization: Filter for signal rows to avoid unnecessary iterations
+    signals = df[df['Position'].isin([1, -1])]
 
-        if row['Position'] == 1:  # Buy signal
+    # Optimization: Use itertuples for faster iteration over filtered rows
+    for row in signals.itertuples():
+        price = row.Price
+        # Optimization: Lazy date formatting only when a trade occurs
+        date = row.Date.strftime('%Y-%m-%d')
+
+        if row.Position == 1:  # Buy signal
             btc_holdings = cash / price
             cash = 0
             ledger.append({'Date': date, 'Action': 'BUY', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
-        elif row['Position'] == -1:  # Sell signal
+        elif row.Position == -1:  # Sell signal
             cash = btc_holdings * price
             btc_holdings = 0
             ledger.append({'Date': date, 'Action': 'SELL', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
 
-    final_price = df.iloc[-1]['Price']
+    final_price = df['Price'].iloc[-1]
     final_value = cash + (btc_holdings * final_price)
     total_return = (final_value - initial_cash) / initial_cash * 100
 
