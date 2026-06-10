@@ -1,0 +1,3 @@
+## 2026-06-10 - CLI Redundant Cues and Alignment
+**Learning:** Redundant cues (combining ANSI colors with symbols/emojis) significantly improve accessibility and scannability in terminal-based interfaces, ensuring key events (like BUY/SELL) are immediately identifiable even for color-blind users. However, standard string formatting (`f"{val:<12}"`) fails for alignment because it counts ANSI escape codes as characters (0 visible width) and treats multi-cell emojis as single characters (2 visible width).
+**Action:** When building CLI tables with rich formatting, calculate manual padding based on the *visible* width of the string to maintain precise column alignment.
