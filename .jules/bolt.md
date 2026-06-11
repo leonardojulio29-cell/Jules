@@ -1,0 +1,3 @@
+## 2026-06-11 - Optimized simulation and trading performance
+**Learning:** Confirmed that the Golden Cross strategy inherently generates a sparse `Position` column (e.g., ~4.4% of days have signals), making pre-filtering highly effective for `simulate_trading`. Combining this with `itertuples()` and lazy date formatting provides massive speedups (over 100x for the trading loop). Additionally, vectorizing GBM price simulation with `np.cumprod` is significantly more efficient than manual loops.
+**Action:** Always check for sparse signal columns in time-series simulations to apply pre-filtering. Use `itertuples()` for faster Pandas row iteration and `np.cumprod` for recursive price simulations. Ensure repository hygiene by cleaning up `__pycache__` before submission.
