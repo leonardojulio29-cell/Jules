@@ -1,6 +1,13 @@
 import pandas as pd
 import numpy as np
 
+# ANSI escape codes for terminal styling
+GREEN = "\033[92m"
+RED = "\033[91m"
+YELLOW = "\033[93m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -59,17 +66,52 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """
+    Prints the trade ledger with colors, emojis, and proper alignment.
+    """
+    if ledger_df.empty:
+        print("No trades executed.")
+        return
+
+    # Header and separator
+    header = f"{'Date':<12} | {'Action':<12} | {'Price':<12} | {'Cash':<12} | {'BTC':<12}"
+    print(header)
+    print("-" * 72)
+
+    for _, row in ledger_df.iterrows():
+        date_str = row['Date']
+        action = row['Action']
+        price = f"{row['Price']:>12.2f}"
+        cash = f"{row['Cash']:>12.2f}"
+        btc = f"{row['BTC']:>12.6f}"
+
+        # Handle Action column with emojis and ANSI colors (calculated padding)
+        if action == 'BUY':
+            # 💰 (2 cells) + " " (1) + "BUY" (3) = 6 visible cells. Padding = 12 - 6 = 6.
+            action_styled = f"{GREEN}💰 BUY{RESET}"
+            action_padded = action_styled + (" " * 6)
+        elif action == 'SELL':
+            # 📉 (2 cells) + " " (1) + "SELL" (4) = 7 visible cells. Padding = 12 - 7 = 5.
+            action_styled = f"{RED}📉 SELL{RESET}"
+            action_padded = action_styled + (" " * 5)
+        else:
+            action_padded = f"{action:<12}"
+
+        print(f"{date_str:<12} | {action_padded} | {price} | {cash} | {btc}")
+
 if __name__ == "__main__":
-    df = simulate_bitcoin_prices()
+    df = simulate_bitcoin_prices(days=60)
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
     print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    format_ledger_cli(ledger_df)
+
+    # Conditional color and emoji for performance summary
+    perf_color = GREEN if total_return >= 0 else RED
+    emoji = "🚀" if total_return >= 0 else "🔻"
 
     print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(f"Final Portfolio Value: {BOLD}${final_value:.2f}{RESET}")
+    print(f"Total Return: {perf_color}{BOLD}{total_return:.2f}% {emoji}{RESET}")
