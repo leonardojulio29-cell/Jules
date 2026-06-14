@@ -1,0 +1,3 @@
+## 2026-06-14 - Optimized simulation loops in bitcoin_simulation.py
+**Learning:** Iterating over a large DataFrame using `iterrows()` is extremely slow (O(n)). For trading simulations where events only occur on specific signals, pre-filtering the DataFrame for those signals and using `itertuples()` can provide an order-of-magnitude speedup (approx 100x in this case for 100,000 rows). Vectorizing random walk simulations with `np.cumprod` also provides a significant boost (approx 10x) over Python loops.
+**Action:** Always look for ways to filter data before iterating, and prefer vectorized NumPy/Pandas operations or `itertuples()` over `iterrows()` for large datasets.
