@@ -59,17 +59,44 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """Formats the ledger for a better CLI UX with colors and alignment."""
+    if ledger_df.empty:
+        return "No trades executed."
+
+    # Header: Date (12) | Action (12) | Price (12) | Cash (12) | BTC (12)
+    header = f"\033[1mDate         | Action       | Price        | Cash         | BTC         \033[0m"
+    separator = "-" * 72
+    lines = [header, separator]
+
+    for _, row in ledger_df.iterrows():
+        date = row['Date']
+        action = row['Action']
+        price = f"{row['Price']:,.2f}"
+        cash = f"${row['Cash']:,.2f}"
+        btc = f"{row['BTC']:.6f}"
+
+        if action == 'BUY':
+            # Emoji (2) + Space (1) + BUY (3) = 6 visible chars. Pad with 6 spaces.
+            action_col = f"\033[92m📈 BUY\033[0m" + " " * 6
+        else:
+            # Emoji (2) + Space (1) + SELL (4) = 7 visible chars. Pad with 5 spaces.
+            action_col = f"\033[91m📉 SELL\033[0m" + " " * 5
+
+        lines.append(f"{date:<12} | {action_col} | {price:<12} | {cash:<12} | {btc:<12}")
+
+    return "\n".join(lines)
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
-    if ledger_df.empty:
-        print("No trades executed.")
-    else:
-        print(ledger_df.to_string(index=False))
+    print("\n\033[1m--- Daily Trade Ledger ---\033[0m")
+    print(format_ledger_cli(ledger_df))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print("\n\033[1m--- Final Portfolio Performance ---\033[0m")
+    color = "\033[92m" if total_return >= 0 else "\033[91m"
+    emoji = "🚀" if total_return >= 0 else "📉"
+    print(f"Final Portfolio Value: {color}${final_value:,.2f}\033[0m")
+    print(f"Total Return: {color}{total_return:+.2f}%\033[0m {emoji}\n")
