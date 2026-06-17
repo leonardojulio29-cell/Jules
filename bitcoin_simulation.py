@@ -6,12 +6,13 @@ def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     Simulates Bitcoin price data using Geometric Brownian Motion.
     mu: annualized expected return
     sigma: annualized volatility
+    Optimized: Replaced loop with vectorized np.cumprod.
     """
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
-    prices = [s0]
-    for r in returns:
-        prices.append(prices[-1] * r)
+
+    # Vectorized price calculation
+    prices = np.concatenate([[s0], s0 * np.cumprod(returns)])
 
     dates = pd.date_range(start='2023-01-01', periods=days+1)
     df = pd.DataFrame({'Date': dates, 'Price': prices})
@@ -35,20 +36,24 @@ def apply_golden_cross_strategy(df):
 def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
+    Optimized: Pre-filters signal rows and uses itertuples for faster processing.
     """
     cash = initial_cash
     btc_holdings = 0
     ledger = []
 
-    for index, row in df.iterrows():
-        price = row['Price']
-        date = row['Date'].strftime('%Y-%m-%d')
+    # Only iterate over rows where a trade signal exists to avoid O(n) scan
+    signals = df[df['Position'].isin([1, -1])]
 
-        if row['Position'] == 1:  # Buy signal
+    for row in signals.itertuples():
+        price = row.Price
+        date = row.Date.strftime('%Y-%m-%d')  # Lazy formatting: only for trade rows
+
+        if row.Position == 1:  # Buy signal
             btc_holdings = cash / price
             cash = 0
             ledger.append({'Date': date, 'Action': 'BUY', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
-        elif row['Position'] == -1:  # Sell signal
+        elif row.Position == -1:  # Sell signal
             cash = btc_holdings * price
             btc_holdings = 0
             ledger.append({'Date': date, 'Action': 'SELL', 'Price': price, 'Cash': cash, 'BTC': btc_holdings})
