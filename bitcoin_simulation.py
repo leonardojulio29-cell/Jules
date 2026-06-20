@@ -59,17 +59,55 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger_cli(ledger_df):
+    """
+    Formats the trade ledger for a beautiful CLI display with emojis and colors.
+    """
+    if ledger_df.empty:
+        return
+
+    # ANSI escape codes
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
+    headers = ["Date", "Action", "Price", "Cash", "BTC"]
+    print(f"{BOLD}{' | '.join(h.ljust(12) for h in headers)}{RESET}")
+    print("-" * 72)
+
+    for _, row in ledger_df.iterrows():
+        date = row['Date']
+        action = row['Action']
+        price = f"{row['Price']:,.2f}"
+        cash = f"{row['Cash']:,.2f}"
+        btc = f"{row['BTC']:,.4f}"
+
+        if action == "BUY":
+            # '📈 BUY' has 6 visible characters -> 6 spaces padding
+            action_fmt = f"{GREEN}📈 BUY{RESET}      "
+        else:
+            # '📉 SELL' has 7 visible characters -> 5 spaces padding
+            action_fmt = f"{RED}📉 SELL{RESET}     "
+
+        print(f"{date:<12} | {action_fmt} | {price:<12} | {cash:<12} | {btc:<12}")
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print("\033[1m--- Daily Trade Ledger ---\033[0m")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        format_ledger_cli(ledger_df)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    # Performance formatting
+    COLOR = "\033[92m" if total_return >= 0 else "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"{BOLD}Final Portfolio Value:{RESET} ${final_value:,.2f}")
+    print(f"{BOLD}Total Return:{RESET} {COLOR}{total_return:+.2f}%{RESET}")
