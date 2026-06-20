@@ -1,0 +1,3 @@
+## 2026-06-20 - Signal filtering and itertuples optimization
+**Learning:** For trading simulations with sparse signals (like Golden Cross), filtering the DataFrame for signal-only rows *before* iteration provides a massive performance boost by avoiding the overhead of visiting every row. Switching from `iterrows()` to `itertuples()` further accelerates the loop by using lightweight namedtuples instead of heavy Series objects.
+**Action:** Always check signal density in time-series loops; if sparse, pre-filter. Prefer `itertuples()` over `iterrows()` for row-wise iteration when vectorization isn't feasible.
