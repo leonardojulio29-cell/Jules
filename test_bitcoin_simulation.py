@@ -34,5 +34,15 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_security_validation(self):
+        """Test input validation for security and stability."""
+        for days, mu, s0 in [(1000001, 0.1, 60000), (60, 101, 60000), (60, 0.1, 0)]:
+            with self.subTest(days=days, mu=mu, s0=s0):
+                with self.assertRaises(ValueError): simulate_bitcoin_prices(days=days, mu=mu, s0=s0)
+        with self.assertRaises(TypeError): simulate_bitcoin_prices(days=True)
+        df = apply_golden_cross_strategy(simulate_bitcoin_prices(days=10))
+        with self.assertRaises(ValueError): simulate_trading(df, initial_cash=-1)
+        with self.assertRaises(ValueError): simulate_trading(pd.DataFrame())
+
 if __name__ == '__main__':
     unittest.main()
