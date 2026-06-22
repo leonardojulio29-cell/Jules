@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# ANSI escape codes for terminal styling
+GREEN = "\033[92m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +70,35 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"\n{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom table formatting for better UX and handling of ANSI/Emoji widths
+        header = f"{BOLD}{'Date':<12} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>15}{RESET}"
+        print(header)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            date = row['Date']
+            action = row['Action']
+            price = f"{row['Price']:,.2f}"
+            cash = f"{row['Cash']:,.2f}"
+            btc = f"{row['BTC']:,.8f}"
+
+            if action == 'BUY':
+                # '📈 BUY' occupies 7 visual columns (Emoji=2, Space=1, B=1, U=1, Y=1)
+                # In a 12-width column, we need 5 spaces to reach the 13th column.
+                action_str = f"{GREEN}📈 BUY{RESET}"
+                padding = " " * 5
+            else:
+                # '📉 SELL' occupies 8 visual columns (Emoji=2, Space=1, S=1, E=1, L=1, L=1)
+                # In a 12-width column, we need 4 spaces.
+                action_str = f"{RED}📉 SELL{RESET}"
+                padding = " " * 4
+
+            print(f"{date:<12} {action_str}{padding} {price:>15} {cash:>15} {btc:>15}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    perf_color = GREEN if total_return >= 0 else RED
+    print(f"Final Portfolio Value: {BOLD}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {perf_color}{total_return:+.2f}%{RESET}")
