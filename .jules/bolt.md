@@ -1,0 +1,3 @@
+## 2026-06-22 - Optimizing simulation loops and vectorizing price generation
+**Learning:** Pre-filtering DataFrames for signal rows and using `itertuples()` instead of `iterrows()` drastically reduces iteration overhead in trading simulations. Vectorizing cumulative calculations with `np.cumprod()` also provides a measurable boost over manual Python loops for price series. Deferring expensive operations like `strftime` until they are strictly necessary (e.g., only inside signal blocks) further improves performance.
+**Action:** Always filter data before entering iteration loops and prefer vectorized NumPy operations (like `np.cumprod`) over list appending in loops.
