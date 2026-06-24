@@ -60,16 +60,44 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI escape codes for terminal styling
+    GREEN = '\033[92m'
+    RED = '\033[91m'
+    BOLD = '\033[1m'
+    RESET = '\033[0m'
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Define fixed widths for columns to ensure alignment
+        # Header: Date(10) + space + Action(12) + space + Price(15) + space + Cash(15) + space + BTC(12)
+        header = f"{'Date':<10}  {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>12}"
+        print(f"{BOLD}{header}{RESET}")
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            date_str = row['Date']
+            action = row['Action']
+            price = f"{row['Price']:,.2f}"
+            cash = f"{row['Cash']:,.2f}"
+            btc = f"{row['BTC']:,.8f}"
+
+            if action == 'BUY':
+                # '📈 BUY' occupies 6 visible cells (Emoji=2, Space=1, BUY=3)
+                # To match 12-width header, we add 6 spaces.
+                action_display = f"{GREEN}📈 BUY{RESET}" + " " * 6
+            else:
+                # '📉 SELL' occupies 7 visible cells (Emoji=2, Space=1, SELL=4)
+                # To match 12-width header, we add 5 spaces.
+                action_display = f"{RED}📉 SELL{RESET}" + " " * 5
+
+            print(f"{date_str:<10}  {action_display} {price:>15} {cash:>15} {btc:>12}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    perf_color = GREEN if total_return >= 0 else RED
+    print(f"Final Portfolio Value: {perf_color}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {perf_color}{total_return:,.2f}%{RESET}")
