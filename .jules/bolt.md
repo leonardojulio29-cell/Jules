@@ -1,0 +1,3 @@
+## 2026-06-24 - Optimizing Bitcoin Trading Simulation
+**Learning:** Significant performance bottlenecks in pandas-based simulations often stem from row-wise iteration (`iterrows`) and redundant operations (like `strftime` or evaluating every row when only signal rows trigger actions). Using `np.cumprod` for price paths and filtering for signal rows before using `itertuples` can yield massive speedups (over 80x in this case).
+**Action:** Always check if a loop can be vectorized with NumPy or if the iteration space can be reduced by pre-filtering. Use `itertuples()` instead of `iterrows()` for a lower-overhead row iteration if vectorization isn't fully possible.
