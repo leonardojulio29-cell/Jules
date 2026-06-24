@@ -25,14 +25,26 @@ class TestBitcoinSimulation(unittest.TestCase):
         initial_cash = 10000
         ledger_df, final_value, total_return = simulate_trading(df, initial_cash=initial_cash)
 
-        # If no trades, final_value should be initial_cash
         if ledger_df.empty:
             self.assertEqual(final_value, initial_cash)
             self.assertEqual(total_return, 0)
         else:
-            # Check if ledger has expected columns
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
+
+    def test_input_validation(self):
+        cases = [
+            (simulate_bitcoin_prices, {'days': '60'}, TypeError),
+            (simulate_bitcoin_prices, {'days': True}, TypeError),
+            (simulate_bitcoin_prices, {'days': 0}, ValueError),
+            (simulate_bitcoin_prices, {'mu': 101}, ValueError),
+            (simulate_trading, {'df': pd.DataFrame(), 'initial_cash': 1000}, ValueError),
+            (simulate_trading, {'df': simulate_bitcoin_prices(), 'initial_cash': -1}, ValueError),
+        ]
+        for func, params, exc in cases:
+            with self.subTest(params=params):
+                with self.assertRaises(exc):
+                    func(**params)
 
 if __name__ == '__main__':
     unittest.main()

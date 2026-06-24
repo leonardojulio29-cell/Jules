@@ -1,12 +1,21 @@
 import pandas as pd
 import numpy as np
 
+def _val(val, name, types, min_v=None, max_v=None):
+    if isinstance(val, bool) or not isinstance(val, types):
+        raise TypeError(f"{name} must be {types}, not {type(val)}")
+    if (min_v is not None and val < min_v) or (max_v is not None and val > max_v):
+        raise ValueError(f"{name} out of range [{min_v}, {max_v}]")
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
-    mu: annualized expected return
-    sigma: annualized volatility
     """
+    _val(days, "days", int, 1, 1000000)
+    _val(s0, "s0", (int, float), 0.0001)
+    _val(mu, "mu", (int, float), -100, 100)
+    _val(sigma, "sigma", (int, float), 0.0001, 100)
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -25,8 +34,6 @@ def apply_golden_cross_strategy(df):
     df['SMA30'] = df['Price'].rolling(window=30).mean()
 
     df['Signal'] = 0
-    # Buy signal: SMA7 > SMA30 (1)
-    # Sell signal: SMA7 < SMA30 (0)
     df.loc[df['SMA7'] > df['SMA30'], 'Signal'] = 1
     df['Position'] = df['Signal'].diff()
 
@@ -36,6 +43,10 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    if not isinstance(df, pd.DataFrame) or df.empty or 'Price' not in df.columns:
+        raise ValueError("Invalid input DataFrame")
+    _val(initial_cash, "initial_cash", (int, float), 0)
+
     cash = initial_cash
     btc_holdings = 0
     ledger = []
