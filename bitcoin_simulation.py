@@ -60,16 +60,37 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI Color Codes
+    G, R, B, W = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{B}--- Daily Trade Ledger ---{W}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Header with fixed widths
+        print(f"{B}{'Date':<12} {'Action':<12} {'Price':<12} {'Cash':<12} {'BTC':<12}{W}")
+        for _, row in ledger_df.iterrows():
+            date = row['Date']
+            price = f"{row['Price']:,.2f}"
+            cash = f"{row['Cash']:,.2f}"
+            btc = f"{row['BTC']:.6f}"
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+            if row['Action'] == 'BUY':
+                # '📈 BUY' is 6 visible chars (emoji=2, space=1, BUY=3)
+                # To align with 12-width header: 6 visible + 6 spaces = 12
+                action = f"{G}📈 BUY      {W}"
+            else:
+                # '📉 SELL' is 7 visible chars (emoji=2, space=1, SELL=4)
+                # To align with 12-width header: 7 visible + 5 spaces = 12
+                action = f"{R}📉 SELL     {W}"
+
+            print(f"{date:<12} {action} {price:<12} {cash:<12} {btc:<12}")
+
+    color = G if total_return >= 0 else R
+    print(f"\n{B}--- Final Portfolio Performance ---{W}")
+    print(f"Final Portfolio Value: {B}${final_value:,.2f}{W}")
+    print(f"Total Return: {color}{total_return:+.2f}%{W}")
