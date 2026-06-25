@@ -34,5 +34,35 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_simulate_bitcoin_prices_validation(self):
+        cases = [
+            ("days negative", {"days": -1}, ValueError),
+            ("days too large", {"days": 100001}, ValueError),
+            ("days float", {"days": 10.5}, TypeError),
+            ("days bool", {"days": True}, TypeError),
+            ("mu bool", {"mu": True}, TypeError),
+            ("sigma negative", {"sigma": -0.1}, ValueError),
+            ("s0 zero", {"s0": 0}, ValueError),
+        ]
+        for name, kwargs, expected_exception in cases:
+            with self.subTest(name=name):
+                with self.assertRaises(expected_exception):
+                    simulate_bitcoin_prices(**kwargs)
+
+    def test_simulate_trading_validation(self):
+        df = pd.DataFrame({'Date': pd.date_range('2023-01-01', periods=5),
+                           'Price': [100.0]*5,
+                           'Position': [0.0]*5})
+
+        cases = [
+            ("initial_cash negative", {"initial_cash": -100}, ValueError),
+            ("initial_cash bool", {"initial_cash": True}, TypeError),
+            ("initial_cash string", {"initial_cash": "1000"}, TypeError),
+        ]
+        for name, kwargs, expected_exception in cases:
+            with self.subTest(name=name):
+                with self.assertRaises(expected_exception):
+                    simulate_trading(df, **kwargs)
+
 if __name__ == '__main__':
     unittest.main()
