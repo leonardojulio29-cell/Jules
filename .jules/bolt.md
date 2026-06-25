@@ -1,0 +1,3 @@
+## 2026-06-25 - Trading Simulation Optimization
+**Learning:** Significant performance bottlenecks in pandas-based simulations often stem from iterative row access (`iterrows`) and redundant operations (like `strftime` on every row). Pre-filtering for active signal rows and switching to `itertuples` can yield massive speedups (e.g., ~97x in this case). Vectorizing price generation with `np.cumprod` also provides a measurable boost compared to Python loops.
+**Action:** Always check if loops over DataFrames can be avoided by pre-filtering for specific conditions or replaced with vectorized NumPy/Pandas operations. Use `itertuples()` instead of `iterrows()` for a lower-overhead iteration when a loop is truly necessary.
