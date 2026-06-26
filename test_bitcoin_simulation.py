@@ -34,5 +34,23 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_security_validation(self):
+        """Verify that invalid inputs raise appropriate errors."""
+        invalid_cases = [
+            (simulate_bitcoin_prices, {'days': '60'}, TypeError),
+            (simulate_bitcoin_prices, {'days': True}, TypeError),
+            (simulate_bitcoin_prices, {'days': 0}, ValueError),
+            (simulate_bitcoin_prices, {'days': 100001}, ValueError),
+            (simulate_bitcoin_prices, {'s0': 0}, ValueError),
+            (simulate_bitcoin_prices, {'mu': 11}, ValueError),
+            (simulate_bitcoin_prices, {'sigma': -1}, ValueError),
+            (simulate_trading, {'df': pd.DataFrame(), 'initial_cash': -1}, ValueError),
+            (simulate_trading, {'df': pd.DataFrame(), 'initial_cash': '1000'}, TypeError),
+        ]
+        for func, kwargs, expected_error in invalid_cases:
+            with self.subTest(func=func.__name__, kwargs=kwargs):
+                with self.assertRaises(expected_error):
+                    func(**kwargs)
+
 if __name__ == '__main__':
     unittest.main()
