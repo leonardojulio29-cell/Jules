@@ -1,0 +1,3 @@
+## 2025-05-15 - Optimizing Trading Simulation and Price Generation
+**Learning:** Iterating over a full DataFrame with `iterrows()` is extremely slow (O(n)). Pre-filtering for relevant rows (signals) and using `itertuples()` provides massive speedups for trade simulations. Additionally, replacing Python loops with NumPy vectorized operations (like `np.cumprod`) significantly improves data generation performance.
+**Action:** Always prefer vectorized operations over loops. For sequential logic that cannot be fully vectorized, filter the dataset to the minimum required rows and use `itertuples()` for faster iteration.
