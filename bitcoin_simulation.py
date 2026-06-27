@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# ANSI color constants for terminal output
+GREEN = "\033[92m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +70,21 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Create a copy for display to keep original data clean
+        display_df = ledger_df.copy()
+        # Apply visual formatting: emojis, colors, and manual padding for alignment
+        # '📈 BUY' (visible width 6) + 6 spaces = 12 cells
+        # '📉 SELL' (visible width 7) + 5 spaces = 12 cells
+        display_df['Action'] = display_df['Action'].apply(
+            lambda x: f"{GREEN}📈 BUY{RESET}      " if x == 'BUY' else f"{RED}📉 SELL{RESET}     "
+        )
+        print(display_df.to_string(index=False))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    print(f"Final Portfolio Value: ${final_value:,.2f}")
+    return_color = GREEN if total_return >= 0 else RED
+    print(f"Total Return: {return_color}{total_return:+.2f}%{RESET}")
