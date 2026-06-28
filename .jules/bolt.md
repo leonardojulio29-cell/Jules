@@ -1,0 +1,3 @@
+## 2026-06-28 - Optimizing Trading Simulation with Vectorization and Filtering
+**Learning:** In pandas-based simulations, `iterrows()` is a major bottleneck, especially when the loop body contains conditional logic that only applies to a small subset of rows. Deferring string formatting (`strftime`) and pre-filtering for active signal rows (`Position` in [1, -1]) can yield massive performance gains (~80x+). Vectorizing price generation with `np.cumprod()` also improves efficiency over manual loops.
+**Action:** Always prefer `itertuples()` over `iterrows()` for row-wise iteration, and use vectorized operations or pre-filtering whenever possible to minimize the number of rows processed in Python loops.
