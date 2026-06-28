@@ -60,16 +60,41 @@ def simulate_trading(df, initial_cash=10000):
     return pd.DataFrame(ledger), final_value, total_return
 
 if __name__ == "__main__":
+    # ANSI color codes for enhanced CLI UX
+    GREEN = "\033[92m"
+    RED = "\033[91m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom header with bold styling
+        header = f"{BOLD}{'Date':<10} {'Action':<12} {'Price':>15} {'Cash':>15} {'BTC':>12}{RESET}"
+        print(header)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            date = row['Date']
+            action = row['Action']
+            price = f"${row['Price']:,.2f}"
+            cash = f"${row['Cash']:,.2f}"
+            btc = f"{row['BTC']:.6f}"
+
+            if action == 'BUY':
+                # '📈 BUY' (6 visible cells) + 6 spaces = 12 width
+                action_str = f"{GREEN}📈 BUY{RESET}" + " " * 6
+            else:
+                # '📉 SELL' (7 visible cells) + 5 spaces = 12 width
+                action_str = f"{RED}📉 SELL{RESET}" + " " * 5
+
+            print(f"{date:<10} {action_str} {price:>15} {cash:>15} {btc:>12}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    color = GREEN if total_return >= 0 else RED
+    print(f"Final Portfolio Value: {BOLD}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {color}{total_return:+.2f}%{RESET}")
