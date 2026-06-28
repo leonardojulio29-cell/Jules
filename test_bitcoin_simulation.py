@@ -34,5 +34,24 @@ class TestBitcoinSimulation(unittest.TestCase):
             self.assertIn('Action', ledger_df.columns)
             self.assertIn('Cash', ledger_df.columns)
 
+    def test_invalid_inputs(self):
+        # Test type validation (rejecting bool)
+        with self.assertRaises(TypeError):
+            simulate_bitcoin_prices(days=True)
+        with self.assertRaises(TypeError):
+            simulate_trading(pd.DataFrame(), initial_cash="1000")
+
+        # Test range validation
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=0)
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(days=200000)
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(s0=0)
+        with self.assertRaises(ValueError):
+            simulate_bitcoin_prices(sigma=-0.1)
+        with self.assertRaises(ValueError):
+            simulate_trading(pd.DataFrame(), initial_cash=-1)
+
 if __name__ == '__main__':
     unittest.main()
