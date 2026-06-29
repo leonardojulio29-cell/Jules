@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# ANSI escape codes for terminal styling
+GREEN = "\033[92m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +70,33 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Manually render table for better control over colors and emojis
+        header = f"{'Date':<12} {'Action':<12} {'Price':<15} {'Cash':<15} {'BTC':<15}"
+        print(f"{BOLD}{header}{RESET}")
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            date_str = row['Date']
+            action = row['Action']
+            price_str = f"${row['Price']:,.2f}"
+            cash_str = f"${row['Cash']:,.2f}"
+            btc_str = f"{row['BTC']:.6f}"
+
+            if action == 'BUY':
+                color = GREEN
+                display_action = "📈 BUY"
+                padding = " " * (12 - 6) # Emoji (2) + Space (1) + BUY (3) = 6
+            else:
+                color = RED
+                display_action = "📉 SELL"
+                padding = " " * (12 - 7) # Emoji (2) + Space (1) + SELL (4) = 7
+
+            print(f"{date_str:<12} {color}{display_action}{RESET}{padding} {price_str:<15} {cash_str:<15} {btc_str:<15}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    perf_color = GREEN if total_return >= 0 else RED
+    print(f"Final Portfolio Value: {BOLD}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {perf_color}{total_return:+.2f}%{RESET}")

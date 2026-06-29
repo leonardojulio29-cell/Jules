@@ -1,0 +1,3 @@
+## 2026-06-29 - Enhancing Financial CLI UX with Color and Emojis
+**Learning:** Financial CLI tools benefit significantly from manual rendering of tables when using ANSI color codes and double-width emojis (like 📈/📉). Standard `pandas.to_string()` often miscalculates widths for these characters, leading to misaligned columns. Manual padding calculation (e.g., accounting for emoji width vs character length) is essential for a polished look.
+**Action:** When adding emojis to CLI tables, explicitly calculate padding based on the visual width of the emoji and text to maintain perfect column alignment.
