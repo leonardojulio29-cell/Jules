@@ -1,12 +1,28 @@
 import pandas as pd
 import numpy as np
 
+def _val(val, expected_type, min_val=None, max_val=None, name=""):
+    """Validates numeric input to prevent DoS and numerical instability."""
+    if isinstance(val, bool) or not isinstance(val, expected_type):
+        t_name = [t.__name__ for t in expected_type] if isinstance(expected_type, tuple) else expected_type.__name__
+        raise TypeError(f"'{name}' must be {t_name}, got {type(val).__name__}")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"'{name}' must be >= {min_val}")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"'{name}' must be <= {max_val}")
+    return val
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
     mu: annualized expected return
     sigma: annualized volatility
     """
+    days = _val(days, int, 1, 100000, "days")
+    s0 = _val(s0, (int, float), 0.01, name="s0")
+    mu = _val(mu, (int, float), -10, 10, "mu")
+    sigma = _val(sigma, (int, float), 0, 10, "sigma")
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -36,6 +52,7 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    initial_cash = _val(initial_cash, (int, float), 0, name="initial_cash")
     cash = initial_cash
     btc_holdings = 0
     ledger = []
