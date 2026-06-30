@@ -1,12 +1,30 @@
 import pandas as pd
 import numpy as np
 
+def _validate_numeric(val, name, min_val=None, max_val=None, expected_type=(int, float)):
+    """
+    Validates that a value is a numeric type and within an optional range.
+    Explicitly rejects booleans as they are a subclass of int in Python.
+    """
+    if isinstance(val, bool) or not isinstance(val, expected_type):
+        type_name = expected_type.__name__ if hasattr(expected_type, '__name__') else str(expected_type)
+        raise TypeError(f"{name} must be of type {type_name}, but got {type(val).__name__}")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"{name} must be >= {min_val}")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"{name} must be <= {max_val}")
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
     mu: annualized expected return
     sigma: annualized volatility
     """
+    _validate_numeric(days, "days", min_val=1, max_val=100000, expected_type=int)
+    _validate_numeric(s0, "s0", min_val=0.01)
+    _validate_numeric(mu, "mu", min_val=-10, max_val=10)
+    _validate_numeric(sigma, "sigma", min_val=0, max_val=10)
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -36,6 +54,7 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    _validate_numeric(initial_cash, "initial_cash", min_val=0)
     cash = initial_cash
     btc_holdings = 0
     ledger = []
