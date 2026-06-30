@@ -1,6 +1,12 @@
 import pandas as pd
 import numpy as np
 
+# Constants for terminal formatting
+GREEN = "\033[92m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
@@ -64,12 +70,28 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Header for the manual table
+        header = f"{BOLD}{'Date':<10}  {'Action':<12}  {'Price':>12}  {'Cash':>12}  {'BTC':>12}{RESET}"
+        print(header)
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            if row['Action'] == 'BUY':
+                action_display = f"{GREEN}📈 BUY{RESET}"
+                visible_len = 6 # Emoji (2) + Space (1) + BUY (3)
+            else:
+                action_display = f"{RED}📉 SELL{RESET}"
+                visible_len = 7 # Emoji (2) + Space (1) + SELL (4)
+
+            padding = " " * (12 - visible_len)
+
+            print(f"{row['Date']:<10}  {action_display}{padding}  "
+                  f"${row['Price']:>11,.2f}  ${row['Cash']:>11,.2f}  {row['BTC']:>12.6f}")
+
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
+    return_color = GREEN if total_return >= 0 else RED
+    print(f"Final Portfolio Value: {BOLD}${final_value:,.2f}{RESET}")
+    print(f"Total Return: {return_color}{total_return:+.2f}%{RESET}")
