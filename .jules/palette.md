@@ -1,0 +1,3 @@
+## 2026-07-01 - CLI Table Alignment with Emojis and ANSI Codes
+**Learning:** Standard `pandas.to_string()` or simple string formatting miscalculates column widths when double-width emojis (like 📈/📉) and ANSI escape codes are mixed. Emojis often count as 2 cells visually but 1 in string length, while ANSI codes have 0 visual width but contribute to string length.
+**Action:** Use manual table rendering with explicit padding based on the visual width of emojis. Subtract the visual width of the emoji/text from the target column width to calculate the correct number of trailing spaces. Ensure ANSI codes are excluded from width calculations.
