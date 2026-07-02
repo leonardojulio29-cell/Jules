@@ -1,0 +1,3 @@
+## 2026-07-02 - Optimized Bitcoin Simulation Performance
+**Learning:** Massive performance gains (~75x to 90x) in trading simulations can be achieved by pre-filtering DataFrames for signal rows and using `itertuples(index=False)` instead of `iterrows()`. Vectorizing price generation with `np.cumprod()` also provides a significant boost. It's critical to ensure final valuations use the full dataset price to maintain correctness when filtering.
+**Action:** Always filter data before iterating if only specific events matter, and use vectorized NumPy/Pandas operations for bulk calculations. Use `itertuples(index=False)` for optimal row iteration speed in Pandas.
