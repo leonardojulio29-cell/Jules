@@ -1,0 +1,4 @@
+## 2026-07-03 - Resource Exhaustion Protection via Input Validation
+**Vulnerability:** Unvalidated numeric parameters (`days`, `initial_cash`, `mu`, `sigma`) in simulation scripts create Denial of Service (DoS) risks through resource exhaustion (e.g., massive array allocations) or numerical instability in exponential calculations.
+**Learning:** Python's integer inheritance for booleans (`isinstance(True, int) == True`) requires explicit `isinstance(val, bool)` checks to prevent type-system bypasses in validation helpers. Caping `days` at 100,000 prevents memory exhaustion while maintaining simulation utility.
+**Prevention:** Implement a centralized `_val` helper that strictly validates types (rejecting booleans), enforces range bounds, and provides clear error messages for all user-controllable numeric inputs.
