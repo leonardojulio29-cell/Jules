@@ -64,12 +64,23 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    G, R, B, RS = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+    def p(v, w=12):
+        s = str(v)
+        vw = len(s.replace(G,"").replace(R,"").replace(B,"").replace(RS,"")) + ("📈" in s or "📉" in s)
+        return s + " " * (w - vw)
+
+    print(f"{B}--- Daily Trade Ledger ---{RS}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        print(f"{B}{''.join(p(h) for h in ['Date', 'Action', 'Price', 'Cash', 'BTC'])}{RS}")
+        for r in ledger_df.itertuples():
+            c, i = (G, "📈 ") if r.Action == "BUY" else (R, "📉 ")
+            row = [r.Date, f"{c}{i}{r.Action}{RS}", f"${r.Price:,.2f}", f"${r.Cash:,.2f}", f"{r.BTC:.4f}"]
+            print("".join(p(v) for v in row))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    c = G if total_return >= 0 else R
+    print(f"\n{B}--- Final Portfolio Performance ---{RS}")
+    print(f"Final Portfolio Value: {B}${final_value:,.2f}{RS}")
+    print(f"Total Return: {c}{total_return:+.2f}%{RS}")
