@@ -1,0 +1,3 @@
+## 2025-05-15 - Optimizing Trading Simulations
+**Learning:** Massive performance gains (~70x-100x) in trading simulations can be achieved by pre-filtering DataFrames for signal rows (where `Position` is non-zero) and utilizing `itertuples()` for faster iteration, rather than using `iterrows()` on the full dataset. Vectorizing price generation with `np.cumprod()` is also significantly more efficient than manual loops.
+**Action:** Always look for opportunities to filter data before entering an iteration loop and prioritize NumPy vectorized operations for numerical sequences. Clean up Python build artifacts like `__pycache__` before submission.
