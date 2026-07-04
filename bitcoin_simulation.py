@@ -1,5 +1,12 @@
 import pandas as pd
 import numpy as np
+import re
+
+G, R, B, S = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+
+def pad(t, w):
+    p = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])').sub('', t)
+    return t + " " * (w - (len(p) + sum(1 for c in p if c in "📈📉")))
 
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
@@ -64,12 +71,21 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{B}--- Daily Trade Ledger ---{S}")
     if ledger_df.empty:
         print("No trades executed.")
     else:
-        print(ledger_df.to_string(index=False))
+        ws = [12, 12, 12, 12, 12]
+        print("".join(pad(f"{B}{h}{S}", w) for h, w in zip(["Date","Action","Price","Cash","BTC"], ws)))
+        print("-" * sum(ws))
+        for _, r in ledger_df.iterrows():
+            a = r['Action']
+            c, e = (G, "📈") if a == "BUY" else (R, "📉")
+            print(pad(r['Date'], ws[0]) + pad(f"{c}{e} {a}{S}", ws[1]) +
+                  pad(f"${r['Price']:,.2f}", ws[2]) + pad(f"${r['Cash']:,.2f}", ws[3]) +
+                  pad(f"{r['BTC']:.4f}", ws[4]))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(f"\n{B}--- Final Portfolio Performance ---{S}")
+    c = G if total_return >= 0 else R
+    print(f"Final Portfolio Value: {B}${final_value:,.2f}{S}")
+    print(f"Total Return: {c}{total_return:+.2f}%{S}")
