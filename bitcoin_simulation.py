@@ -1,12 +1,23 @@
 import pandas as pd
 import numpy as np
 
+def _validate_numeric(v, n, t, mi=None, ma=None):
+    if isinstance(v, bool) or not isinstance(v, t):
+        raise TypeError(f"{n} must be {t}, got {type(v)}")
+    if (mi is not None and v < mi) or (ma is not None and v > ma):
+        raise ValueError(f"{n} out of range: {v}")
+
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
     Simulates Bitcoin price data using Geometric Brownian Motion.
     mu: annualized expected return
     sigma: annualized volatility
     """
+    _validate_numeric(days, "days", int, 1, 100000)
+    _validate_numeric(s0, "s0", (int, float), 0)
+    _validate_numeric(mu, "mu", (int, float), -10, 10)
+    _validate_numeric(sigma, "sigma", (int, float), 0, 10)
+
     dt = 1 / 365
     returns = np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * np.random.normal(0, 1, days))
     prices = [s0]
@@ -36,6 +47,7 @@ def simulate_trading(df, initial_cash=10000):
     """
     Simulates trading based on signals and records a ledger.
     """
+    _validate_numeric(initial_cash, "initial_cash", (int, float), 0)
     cash = initial_cash
     btc_holdings = 0
     ledger = []
