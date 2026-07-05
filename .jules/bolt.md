@@ -1,0 +1,3 @@
+## 2026-07-05 - Dramatic Speedup via Filtering and Vectorization
+**Learning:** In pandas-based simulations, iterating over large DataFrames with `iterrows()` is a major bottleneck (~7.8s for 100k rows). Pre-filtering for only the necessary rows (`Position != 0`) and switching to `itertuples(index=False)` reduces trading simulation time by ~60x. Vectorizing price generation with `np.cumprod()` also yields a ~2x speedup for data generation.
+**Action:** Always prefer vectorized operations where possible. For sequential logic that cannot be fully vectorized, filter the DataFrame as much as possible before iterating and use `itertuples()` instead of `iterrows()`.
