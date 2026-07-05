@@ -59,17 +59,33 @@ def simulate_trading(df, initial_cash=10000):
 
     return pd.DataFrame(ledger), final_value, total_return
 
+def format_ledger(df):
+    """Formats the ledger with colors, emojis, and proper alignment."""
+    G, R, B, X = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+    headers = ["Date", "Action", "Price", "Cash", "BTC"]
+    widths = [12, 14, 14, 14, 12]
+    header_row = "".join(f"{B}{h:<{w}}{X}" for h, w in zip(headers, widths))
+    lines = [header_row]
+    for r in df.itertuples():
+        color, emoji = (G, "📈") if r.Action == "BUY" else (R, "📉")
+        act = f"{color}{emoji} {r.Action}{X}"
+        vis_w = len(r.Action) + 3 # emoji(2 cells) + space(1)
+        act += " " * (widths[1] - vis_w)
+        lines.append(f"{r.Date:<12}{act}${r.Price:>12,.2f}  ${r.Cash:>12,.2f}  {r.BTC:>10.6f}")
+    return "\n".join(lines)
+
 if __name__ == "__main__":
     df = simulate_bitcoin_prices()
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print("\033[1m--- Daily Trade Ledger ---\033[0m")
     if ledger_df.empty:
-        print("No trades executed.")
+        print("No trades executed. Tip: Try increasing 'mu' or 'days' to trigger signals.")
     else:
-        print(ledger_df.to_string(index=False))
+        print(format_ledger(ledger_df))
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    ret_color = "\033[92m" if total_return >= 0 else "\033[91m"
+    print(f"\n\033[1m--- Final Portfolio Performance ---\033[0m")
+    print(f"Final Portfolio Value: ${final_value:,.2f}")
+    print(f"Total Return: {ret_color}{total_return:+.2f}%\033[0m")
