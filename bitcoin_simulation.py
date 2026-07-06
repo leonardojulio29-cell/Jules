@@ -1,5 +1,17 @@
 import pandas as pd
 import numpy as np
+import re
+
+# Pre-compile ANSI escape code regex for performance
+ANSI_ESCAPE = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+
+def pad(text, width):
+    """Accurately pads text containing ANSI codes and double-width emojis."""
+    plain_text = ANSI_ESCAPE.sub('', text)
+    # 📈 and 📉 are double-width in most terminals
+    emoji_count = plain_text.count('📈') + plain_text.count('📉')
+    visible_width = len(plain_text) + emoji_count
+    return text + ' ' * max(0, width - visible_width)
 
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
@@ -64,12 +76,29 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print("\n\033[1m--- Daily Trade Ledger ---\033[0m")
     if ledger_df.empty:
         print("No trades executed.")
+        print("\033[93mTip: Try increasing 'mu' or 'days' to see more trading activity!\033[0m")
     else:
-        print(ledger_df.to_string(index=False))
+        # Custom table rendering for better UX and alignment
+        header = f"{'Date':<12} {'Action':<12} {'Price':<15} {'Cash':<15} {'BTC':<12}"
+        print(f"\033[1m{header}\033[0m")
 
-    print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+        for _, row in ledger_df.iterrows():
+            is_buy = row['Action'] == 'BUY'
+            color = "\033[92m" if is_buy else "\033[91m"
+            icon = "📈 BUY" if is_buy else "📉 SELL"
+            action_colored = f"{color}{icon}\033[0m"
+
+            print(f"{row['Date']:<12} "
+                  f"{pad(action_colored, 12)} "
+                  f"${row['Price']:<14,.2f} "
+                  f"${row['Cash']:<14,.2f} "
+                  f"{row['BTC']:<12.6f}")
+
+    print("\n\033[1m--- Final Portfolio Performance ---\033[0m")
+    print(f"Final Portfolio Value: \033[1m${final_value:,.2f}\033[0m")
+
+    ret_color = "\033[92m" if total_return >= 0 else "\033[91m"
+    print(f"Total Return: {ret_color}{total_return:+.2f}%\033[0m")
