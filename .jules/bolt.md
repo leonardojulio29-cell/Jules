@@ -1,0 +1,3 @@
+## 2026-07-05 - Massive speedup via pre-filtering sparse signals
+**Learning:** In time-series simulations where actions (trades) are sparse, filtering the DataFrame for relevant signal rows (`Position != 0`) before entering a loop provides a more significant performance boost than merely switching iteration methods (e.g., `iterrows` to `itertuples`). Combined with vectorization of the initial data generation, total execution time dropped from ~8.4s to ~0.15s for 100,000 days.
+**Action:** Before optimizing a loop over a large dataset, identify if the loop logic only applies to a subset of rows and filter the data accordingly.
