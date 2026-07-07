@@ -1,5 +1,16 @@
 import pandas as pd
 import numpy as np
+import re
+
+# ANSI escape codes for CLI styling
+GREEN, RED, BOLD, RESET = "\033[92m", "\033[91m", "\033[1m", "\033[0m"
+ANSI_ESCAPE = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+
+def pad(t, w):
+    """Pads text 't' to width 'w' considering ANSI codes and emojis."""
+    vis = ANSI_ESCAPE.sub('', str(t))
+    actual_w = len(vis) + vis.count('📈') + vis.count('📉')
+    return str(t) + ' ' * max(0, w - actual_w)
 
 def simulate_bitcoin_prices(days=60, s0=60000, mu=0.1, sigma=0.5):
     """
@@ -64,12 +75,28 @@ if __name__ == "__main__":
     df = apply_golden_cross_strategy(df)
     ledger_df, final_value, total_return = simulate_trading(df)
 
-    print("--- Daily Trade Ledger ---")
+    print(f"{BOLD}--- Daily Trade Ledger ---{RESET}")
     if ledger_df.empty:
         print("No trades executed.")
+        print(f"{BOLD}Tip:{RESET} Try increasing simulation 'days' or 'mu' to see more signals.")
     else:
-        print(ledger_df.to_string(index=False))
+        cols = ["Date", "Action", "Price", "Cash", "BTC"]
+        widths = [12, 10, 12, 12, 12]
+        header = "".join(pad(c, w) for c, w in zip(cols, widths))
+        print(f"{BOLD}{header}{RESET}")
 
-    print("\n--- Final Portfolio Performance ---")
+        for _, row in ledger_df.iterrows():
+            color = GREEN if row['Action'] == 'BUY' else RED
+            action = f"{color}{row['Action']}{RESET}"
+            line = pad(row['Date'], widths[0])
+            line += pad(action, widths[1])
+            line += pad(f"{row['Price']:.2f}", widths[2])
+            line += pad(f"{row['Cash']:.2f}", widths[3])
+            line += pad(f"{row['BTC']:.6f}", widths[4])
+            print(line)
+
+    ret_color = GREEN if total_return >= 0 else RED
+    emoji = "📈" if total_return >= 0 else "📉"
+    print(f"\n{BOLD}--- Final Portfolio Performance ---{RESET}")
     print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    print(f"Total Return: {ret_color}{total_return:.2f}% {emoji}{RESET}")
