@@ -66,10 +66,18 @@ if __name__ == "__main__":
 
     print("--- Daily Trade Ledger ---")
     if ledger_df.empty:
-        print("No trades executed.")
+        print("No trades executed.\n💡 Tip: Try increasing 'mu' or 'days' in simulate_bitcoin_prices() to see more trading activity.")
     else:
-        print(ledger_df.to_string(index=False))
+        # Format for display
+        display_df = ledger_df.copy()
+        display_df['Price'] = display_df['Price'].map('${:,.2f}'.format)
+        display_df['Cash'] = display_df['Cash'].map('${:,.2f}'.format)
+        display_df['BTC'] = display_df['BTC'].map('{:.4f}'.format)
+        print(display_df.to_string(index=False))
 
     print("\n--- Final Portfolio Performance ---")
-    print(f"Final Portfolio Value: ${final_value:.2f}")
-    print(f"Total Return: {total_return:.2f}%")
+    color = "\033[92m" if total_return >= 0 else "\033[91m"
+    emoji = "📈" if total_return >= 0 else "📉"
+    reset = "\033[0m"
+    print(f"Final Portfolio Value: {color}${final_value:,.2f}{reset}")
+    print(f"Total Return: {color}{total_return:.2f}% {emoji}{reset}")
